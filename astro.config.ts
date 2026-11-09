@@ -51,6 +51,14 @@ export default defineConfig({
                 autoInstall: true,
             }),
         ],
+        optimizeDeps: {
+            exclude: ["image-q", "fast-png"],
+        },
+        ssr: {
+            optimizeDeps: {
+                exclude: ["image-q", "fast-png"],
+            },
+        },
         build: {
             sourcemap: true,
         },

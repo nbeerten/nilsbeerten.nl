@@ -190,6 +190,19 @@ export const EU_STARS_DEFS = `<defs>
         ${EU_STARS_ELEMENT}
     </defs>`;
 
+export const FIREFOX_GRADIENT_ELEMENT = `<linearGradient id="firefox-gradient" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stop-color="#ffea00" />
+            <stop offset="20%" stop-color="#ff9400" />
+            <stop offset="45%" stop-color="#ff4040" />
+            <stop offset="70%" stop-color="#d70070" />
+            <stop offset="90%" stop-color="#732282" />
+            <stop offset="100%" stop-color="#2b1055" />
+        </linearGradient>`;
+
+export const FIREFOX_GRADIENT_DEFS = `<defs>
+        ${FIREFOX_GRADIENT_ELEMENT}
+    </defs>`;
+
 /**
  * Generates the complete SVG markup for the logo.
  */
@@ -231,6 +244,9 @@ export function generateLogoSvg(options: LogoOptions = {}): string {
     const isEuStarsBg = opts.bgColor === "eu-stars";
     const isEuStarsCircle = opts.circleColor === "eu-stars";
     const isEuStarsInner = opts.innerColor === "eu-stars";
+    const isFirefoxBg = opts.bgColor === "firefox";
+    const isFirefoxCircle = opts.circleColor === "firefox";
+    const isFirefoxInner = opts.innerColor === "firefox";
 
     const bgFill = isPrideBg
         ? "url(#pride-gradient)"
@@ -238,7 +254,9 @@ export function generateLogoSvg(options: LogoOptions = {}): string {
           ? "url(#radial-gradient)"
           : isEuStarsBg
             ? "url(#eu-stars)"
-            : opts.bgColor;
+            : isFirefoxBg
+              ? "url(#firefox-gradient)"
+              : opts.bgColor;
 
     const circleFill = isPrideCircle
         ? "url(#pride-gradient)"
@@ -246,7 +264,9 @@ export function generateLogoSvg(options: LogoOptions = {}): string {
           ? "url(#radial-gradient)"
           : isEuStarsCircle
             ? "url(#eu-stars)"
-            : opts.circleColor;
+            : isFirefoxCircle
+              ? "url(#firefox-gradient)"
+              : opts.circleColor;
 
     const innerFill = isPrideInner
         ? "url(#pride-gradient)"
@@ -254,15 +274,19 @@ export function generateLogoSvg(options: LogoOptions = {}): string {
           ? "url(#radial-gradient)"
           : isEuStarsInner
             ? "url(#eu-stars)"
-            : opts.innerColor;
+            : isFirefoxInner
+              ? "url(#firefox-gradient)"
+              : opts.innerColor;
 
     const needsPride = isPrideBg || isPrideCircle || isPrideInner;
     const needsRadial = isRadialBg || isRadialCircle || isRadialInner;
     const needsEuStars = isEuStarsBg || isEuStarsCircle || isEuStarsInner;
+    const needsFirefox = isFirefoxBg || isFirefoxCircle || isFirefoxInner;
     const defsContent = [
         needsPride ? PRIDE_GRADIENT_ELEMENT : "",
         needsRadial ? RADIAL_GRADIENT_ELEMENT : "",
         needsEuStars ? EU_STARS_ELEMENT : "",
+        needsFirefox ? FIREFOX_GRADIENT_ELEMENT : "",
     ]
         .filter(Boolean)
         .join("\n        ");

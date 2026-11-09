@@ -1,6 +1,5 @@
 <script lang="ts">
     import { DEFAULT_LOGO_OPTIONS, generateLogoSvg, hexToHsl, hslToHex } from "@lib/logo";
-    import { encodePng8 } from "@lib/png8";
 
     interface Props {
         locale?: "en" | "nl";
@@ -107,8 +106,8 @@
 
     let matchMonogramWithBg = $state(true);
     let openDrawer = $state<ColorTarget | null>("bg");
-    let bgMode = $state<"solid" | "pride" | "radial" | "eu-stars">("solid");
-    let circleMode = $state<"solid" | "eu-stars">("solid");
+    let bgMode = $state<"solid" | "pride" | "radial" | "eu-stars" | "firefox">("solid");
+    let circleMode = $state<"solid" | "eu-stars" | "firefox">("solid");
     let rotation = $state(0);
 
     let effectiveBgColor = $derived(bgMode !== "solid" ? bgMode : colors.bg.hex);
@@ -254,6 +253,15 @@
             geometry: { ...defaultGeometry, radius: 210 },
         },
         {
+            id: "firefox",
+            labelEn: "firefox",
+            labelNl: "firefox",
+            bg: "firefox",
+            circle: "#1c1b22",
+            inner: "#ffffff",
+            geometry: { ...defaultGeometry, radius: 210 },
+        },
+        {
             id: "purple",
             labelEn: "purple",
             labelNl: "paars",
@@ -333,10 +341,20 @@
         geometry.innerScale = p.geometry.innerScale;
         rotation = p.geometry.rotation ?? 0;
 
-        if (p.bg === "pride" || p.bg === "radial" || p.bg === "eu-stars") {
+        if (
+            p.bg === "pride" ||
+            p.bg === "radial" ||
+            p.bg === "eu-stars" ||
+            p.bg === "firefox"
+        ) {
             bgMode = p.bg;
             matchMonogramWithBg = p.bg === p.inner;
-            if (p.inner !== "pride" && p.inner !== "radial" && p.inner !== "eu-stars") {
+            if (
+                p.inner !== "pride" &&
+                p.inner !== "radial" &&
+                p.inner !== "eu-stars" &&
+                p.inner !== "firefox"
+            ) {
                 colors.inner.setHex(p.inner);
             }
         } else {
@@ -349,6 +367,9 @@
         if (p.circle === "eu-stars") {
             circleMode = "eu-stars";
             colors.circle.setHex("#003399");
+        } else if (p.circle === "firefox") {
+            circleMode = "firefox";
+            colors.circle.setHex("#ff7139");
         } else {
             circleMode = "solid";
             colors.circle.setHex(p.circle);
@@ -364,7 +385,8 @@
             if (
                 lastActivePreset.bg === "pride" ||
                 lastActivePreset.bg === "radial" ||
-                lastActivePreset.bg === "eu-stars"
+                lastActivePreset.bg === "eu-stars" ||
+                lastActivePreset.bg === "firefox"
             ) {
                 bgMode = lastActivePreset.bg;
             } else {
@@ -378,21 +400,21 @@
             if (lastActivePreset.circle === "eu-stars") {
                 circleMode = "eu-stars";
                 colors.circle.setHex("#003399");
+            } else if (lastActivePreset.circle === "firefox") {
+                circleMode = "firefox";
+                colors.circle.setHex("#ff7139");
             } else {
                 circleMode = "solid";
                 colors.circle.setHex(lastActivePreset.circle);
             }
         } else if (target === "inner") {
-            const shouldMatch =
-                lastActivePreset.bg === lastActivePreset.inner &&
-                lastActivePreset.bg !== "pride" &&
-                lastActivePreset.bg !== "radial" &&
-                lastActivePreset.bg !== "eu-stars";
+            const shouldMatch = lastActivePreset.bg === lastActivePreset.inner;
             matchMonogramWithBg = shouldMatch;
             if (
                 lastActivePreset.inner !== "pride" &&
                 lastActivePreset.inner !== "radial" &&
-                lastActivePreset.inner !== "eu-stars"
+                lastActivePreset.inner !== "eu-stars" &&
+                lastActivePreset.inner !== "firefox"
             ) {
                 colors.inner.setHex(lastActivePreset.inner);
             }
@@ -400,6 +422,23 @@
     }
 
     function invertColors() {
+        if (bgMode === "firefox" && circleMode === "solid") {
+            const oldCircle = colors.circle.hex;
+            bgMode = "solid";
+            colors.bg.setHex(oldCircle);
+            circleMode = "firefox";
+            if (matchMonogramWithBg) {
+                colors.inner.setHex(oldCircle);
+            }
+            return;
+        }
+        if (circleMode === "firefox" && bgMode === "solid") {
+            const oldBg = colors.bg.hex;
+            circleMode = "solid";
+            colors.circle.setHex(oldBg);
+            bgMode = "firefox";
+            return;
+        }
         if (
             bgMode === "pride" ||
             bgMode === "radial" ||
@@ -460,7 +499,7 @@
         const url = URL.createObjectURL(
             new Blob([getExportSvg(targetSize)], { type: "image/svg+xml;charset=utf-8" })
         );
-        img.onload = () => {
+        img.onload = async () => {
             const canvas = document.createElement("canvas");
             canvas.width = canvas.height = targetSize;
             const ctx = canvas.getContext("2d");
@@ -473,6 +512,7 @@
 
                 if (format === "png8") {
                     const imgData = ctx.getImageData(0, 0, targetSize, targetSize);
+                    const { encodePng8 } = await import("@lib/png8");
                     const png8Buffer = encodePng8(targetSize, targetSize, imgData.data);
                     const blob = new Blob([png8Buffer], { type: "image/png" });
                     triggerDownload(
@@ -547,17 +587,20 @@
     {@const isPride = (isBg && bgMode === "pride") || (isInner && effectiveInnerColor === "pride")}
     {@const isRadial = (isBg && bgMode === "radial") || (isInner && effectiveInnerColor === "radial")}
     {@const isEuStars = (isBg && bgMode === "eu-stars") || (isCircle && circleMode === "eu-stars")}
+    {@const isFirefox = (isBg && bgMode === "firefox") || (isCircle && circleMode === "firefox") || (isInner && effectiveInnerColor === "firefox")}
     {@const displayHex = isPride
         ? str("rainbow", "regenboog")
         : isRadial
           ? str("radial gradient", "radiaal verloop")
           : isEuStars
             ? str("eu stars", "eu sterren")
-            : isInner
-              ? effectiveInnerColor
-              : isCircle
-                ? effectiveCircleColor
-                : c.hex}
+            : isFirefox
+              ? str("firefox", "firefox")
+              : isInner
+                ? effectiveInnerColor
+                : isCircle
+                  ? effectiveCircleColor
+                  : c.hex}
     {@const isOpen = openDrawer === target}
 
     <li class="border-b border-brand-border/20 last:border-b-0">
@@ -574,7 +617,9 @@
                           ? "conic-gradient(in oklch from 0deg, #fe4845 0deg, #3386fe 90deg, #13ba60 180deg, #ffce10 270deg, #fe4845 360deg)"
                           : isEuStars
                             ? "#003399"
-                            : displayHex}>
+                            : isFirefox
+                              ? "linear-gradient(135deg, #ffea00, #ff9400, #ff4040, #d70070, #732282, #2b1055)"
+                              : displayHex}>
                     {#if isEuStars}
                         <span class="absolute inset-0 flex items-center justify-center text-[8px] text-[#ffcc00] leading-none select-none">★</span>
                     {/if}
@@ -663,6 +708,44 @@
                         <div
                             class="h-2 w-full rounded-full bg-[#003399]">
                         </div>
+                    {:else if isCircle && circleMode === "firefox"}
+                        <div class="flex items-center justify-between text-xs py-1">
+                            <span class="text-brand-muted font-mono">
+                                {str("firefox flame · static", "firefox vlam · statisch")}
+                            </span>
+                            <button
+                                type="button"
+                                onclick={() => {
+                                    circleMode = "solid";
+                                    colors.circle.setHex("#ff7139");
+                                }}
+                                class="text-brand-muted hover:text-brand-text cursor-pointer underline underline-offset-1 text-xs">
+                                {str("switch to solid", "naar egale kleur")}
+                            </button>
+                        </div>
+                        <div
+                            class="h-2 w-full rounded-full"
+                            style="background: linear-gradient(to right, #ffea00, #ff9400, #ff4040, #d70070, #732282, #2b1055);">
+                        </div>
+                    {:else if isBg && bgMode === "firefox"}
+                        <div class="flex items-center justify-between text-xs py-1">
+                            <span class="text-brand-muted font-mono">
+                                {str("firefox flame · static", "firefox vlam · statisch")}
+                            </span>
+                            <button
+                                type="button"
+                                onclick={() => {
+                                    bgMode = "solid";
+                                    colors.bg.setHex("#ff7139");
+                                }}
+                                class="text-brand-muted hover:text-brand-text cursor-pointer underline underline-offset-1 text-xs">
+                                {str("switch to solid", "naar egale kleur")}
+                            </button>
+                        </div>
+                        <div
+                            class="h-2 w-full rounded-full"
+                            style="background: linear-gradient(to right, #ffea00, #ff9400, #ff4040, #d70070, #732282, #2b1055);">
+                        </div>
                     {:else}
                         <div class="flex items-center justify-between text-xs">
                             {#if isInner}
@@ -685,7 +768,11 @@
                                         type="button"
                                         onclick={() => {
                                             matchMonogramWithBg = false;
-                                            if (effectiveInnerColor === "radial" || effectiveInnerColor === "pride") {
+                                            if (
+                                                effectiveInnerColor === "radial" ||
+                                                effectiveInnerColor === "pride" ||
+                                                effectiveInnerColor === "firefox"
+                                            ) {
                                                 colors.inner.setHex(colors.bg.hex);
                                             }
                                         }}
