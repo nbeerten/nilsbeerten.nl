@@ -1,0 +1,41 @@
+---
+import { twMerge } from "tailwind-merge";
+
+interface Props {
+    class?: string;
+    scaleHeight?: number;
+}
+
+const { class: className, scaleHeight = 150 } = Astro.props;
+---
+
+<div
+    data-neural-mesh
+    data-scale-height={scaleHeight}
+    class={twMerge(
+        "text-brand-muted pointer-events-none absolute inset-x-0 inset-y-0 -z-10 opacity-75 mask-x-from-86% mask-y-from-80%",
+        className
+    )}
+    aria-hidden="true"></div>
+
+<script>
+    import { mountNeuralMesh } from "@lib/neuralMesh";
+
+    let cleanups: (() => void)[] = [];
+
+    const unmountAll = () => {
+        cleanups.forEach((fn) => fn());
+        cleanups = [];
+    };
+
+    const mountAll = () => {
+        unmountAll();
+        document.querySelectorAll<HTMLElement>("[data-neural-mesh]").forEach((el) => {
+            const scaleHeight = Number(el.dataset.scaleHeight) || undefined;
+            cleanups.push(mountNeuralMesh(el, { scaleHeight }));
+        });
+    };
+
+    document.addEventListener("astro:before-swap", unmountAll);
+    document.addEventListener("astro:page-load", mountAll);
+</script>

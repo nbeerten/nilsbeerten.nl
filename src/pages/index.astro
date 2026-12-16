@@ -8,11 +8,14 @@ import BlueSky from "~icons/simple-icons/bluesky";
 import Linkedin from "~icons/simple-icons/linkedin";
 import Languages from "~icons/heroicons/language-16-solid";
 import Archive from "~icons/heroicons/archive-box-20-solid";
+import LockClosed from "~icons/heroicons/lock-closed-20-solid";
+import CodeBracket from "~icons/heroicons/code-bracket-20-solid";
 // import ArchiveBoxCrossMark from "~icons/heroicons/archive-box-x-mark-20-solid";
 import { getCollection } from "astro:content";
 import HeadingGroup from "@components/HeadingGroup.astro";
 import { createLocale } from "@lib/i18n";
 import Divider from "@components/Divider.astro";
+import NeuralMesh from "@components/NeuralMesh.astro";
 
 const blogEntries = (await getCollection("blog"))
     .filter((blog) => !blog.data.draft)
@@ -159,6 +162,10 @@ const { str, locale, getLocaleUrl } = createLocale(Astro.url, Astro.locals.local
                         class="decoration-brand-border text-lg font-medium underline underline-offset-1">
                         Rad-iCal
                     </a>
+                    <span class="text-brand-muted flex items-center gap-2 text-sm">
+                        <CodeBracket class="h-5 w-5" />
+                        {str("AI-assisted", "AI-ondersteund")}
+                    </span>
                 </span>
                 <p
                     class="text-pretty"
@@ -209,6 +216,35 @@ const { str, locale, getLocaleUrl } = createLocale(Astro.url, Astro.locals.local
                     set:html={str(
                         "Ultra-minimal URLPattern-based (proof of concept) router for fleet-footed server-side routing.",
                         "Minimalistische (proof of concept) router gebaseerd op URLPattern voor razendsnelle server-side routing."
+                    )}
+                />
+            </li>
+
+            <li class="relative isolate md:col-span-2">
+                <NeuralMesh class="-inset-x-8 -inset-y-6" />
+                <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <a
+                        href="https://do.nilsbeerten.nl/"
+                        target="_blank"
+                        class="decoration-brand-border text-lg font-medium underline underline-offset-1">
+                        Do
+                    </a>
+                    <div class="text-brand-muted flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                        <span class="flex items-center gap-2">
+                            <LockClosed class="h-5 w-5" />
+                            {str("Private project", "Privéproject")}
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <CodeBracket class="h-5 w-5" />
+                            {str("AI-built", "AI-gegenereerd")}
+                        </span>
+                    </div>
+                </div>
+                <p
+                    class="text-pretty"
+                    set:html={str(
+                        "Private task app featuring custom sections, smart task scheduling, and task packing, including a subscribable iCal feed, weekly reviews, natural-language quick add, AI-assisted label, duration, and section assignment, plus remote MCP support.",
+                        "Privé taken-app met aangepaste secties, slimme taakplanning en task packing, inclusief een abonneerbare iCal-feed, wekelijkse reviews, snel toevoegen in natuurlijke taal, AI-ondersteunde toewijzing van labels, duur en secties, en externe MCP-ondersteuning."
                     )}
                 />
             </li>
